@@ -1,0 +1,106 @@
+namespace QueueApp;
+
+public class Scheduler
+{
+    public const int MinutesPerDay = 24 * 60;
+
+    private ClientRegistry clients;
+    private Calendar calendar;
+    private SlotRules rules;
+    private CancellationPolicy policy;
+    private int nowDay;
+    private int nowMinute;
+
+    public Scheduler()
+    {
+        clients = new ClientRegistry(20);
+        calendar = new Calendar(200);
+        rules = new SlotRules();
+        policy = new CancellationPolicy();
+        nowDay = 1;
+        nowMinute = 8 * 60;
+
+        string[] names = { "Rivka", "Miriam", "Sara", "Leah", "Chana", "Esther", "Rachel", "Yael" };
+        for (int i = 0; i < names.Length; i++)
+        {
+            clients.AddClient(new Client(i + 1, names[i]));
+        }
+
+        calendar.Add(new Appointment(7, 1, 2, 9 * 60));
+
+        calendar.Add(new Appointment(1, 1, 2, 10 * 60));
+    }
+
+    public void SetNow(int day, int minute)
+    {
+        nowDay = day;
+        nowMinute = minute;
+    }
+
+    public int GetNowDay()
+    {
+        return nowDay;
+    }
+
+    public int GetNowMinute()
+    {
+        return nowMinute;
+    }
+
+    public ClientRegistry GetClients()
+    {
+        return clients;
+    }
+
+    public Calendar GetCalendar()
+    {
+        return calendar;
+    }
+
+    public int Book(int clientId, int clerk, int day, int minute)
+    {
+        if (clients.FindById(clientId) == null)
+        {
+            return BookingResult.UnknownClient;
+        }
+
+        if (!rules.IsValidSlot(clerk, minute))
+        {
+            return BookingResult.InvalidSlot;
+        }
+
+        if (day * MinutesPerDay + minute <= nowDay * MinutesPerDay + nowMinute)
+        {
+            return BookingResult.InvalidSlot;
+        }
+
+        Appointment existing = calendar.FindAt(clerk, day, minute);
+        if (existing != null)
+        {
+            return BookingResult.SlotTaken;
+        }
+
+        calendar.Add(new Appointment(clientId, clerk, day, minute));
+        return BookingResult.Booked;
+    }
+
+    public int Cancel(int clerk, int day, int minute)
+    {
+        Appointment appointment = calendar.FindAt(clerk, day, minute);
+        if (appointment == null)
+        {
+            return -1;
+        }
+
+        int minutesBefore = (appointment.GetDay() * MinutesPerDay + appointment.GetMinute())
+            - (nowDay * MinutesPerDay + nowMinute);
+        int fee = policy.CalculateFee(minutesBefore);
+        if (fee == -1)
+        {
+            return -1;
+        }
+
+        calendar.Remove(appointment);
+        return fee;
+    }
+}

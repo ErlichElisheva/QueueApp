@@ -1,0 +1,23 @@
+namespace QueueApp;
+
+public class Client
+{
+    private int id;
+    private string name;
+
+    public Client(int id, string name)
+    {
+        this.id = id;
+        this.name = name;
+    }
+
+    public int GetId()
+    {
+        return id;
+    }
+
+    public string GetName()
+    {
+        return name;
+    }
+}
