@@ -104,6 +104,10 @@ public class Program
         {
             return "This time cannot be booked.";
         }
+        if (result == BookingResult.LimitReached)
+        {
+            return "This client already has the maximum number of future appointments.";
+        }
         return "Unknown client.";
     }
 

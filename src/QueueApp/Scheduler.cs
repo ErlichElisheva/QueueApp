@@ -2,6 +2,7 @@ namespace QueueApp;
 
 public class Scheduler
 {
+    public const int MaxFutureAppointments = 2;
     public const int MinutesPerDay = 24 * 60;
 
     private ClientRegistry clients;
@@ -72,6 +73,11 @@ public class Scheduler
         if (day * MinutesPerDay + minute <= nowDay * MinutesPerDay + nowMinute)
         {
             return BookingResult.InvalidSlot;
+        }
+
+        if (calendar.CountFutureForClient(clientId, nowDay, nowMinute) >= MaxFutureAppointments)
+        {
+            return BookingResult.LimitReached;
         }
 
         Appointment existing = calendar.FindAt(clerk, day, minute);
