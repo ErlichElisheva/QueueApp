@@ -6,6 +6,7 @@ public class Appointment
     private int clerk;
     private int day;
     private int minute;
+    private WaitingList waitingList;
 
     public Appointment(int clientId, int clerk, int day, int minute)
     {
@@ -13,6 +14,7 @@ public class Appointment
         this.clerk = clerk;
         this.day = day;
         this.minute = minute;
+        this.waitingList = new WaitingList();
     }
 
     public int GetClientId()
@@ -38,6 +40,11 @@ public class Appointment
     public int GetMinute()
     {
         return minute;
+    }
+
+    public WaitingList GetWaitingList()
+    {
+        return waitingList;
     }
 
     public string GetTimeText()

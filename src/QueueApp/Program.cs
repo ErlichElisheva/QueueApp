@@ -80,7 +80,8 @@ public class Program
             if (a.GetDay() == day)
             {
                 Client client = scheduler.GetClients().FindById(a.GetClientId());
-                Console.WriteLine("Clerk " + a.GetClerk() + "  " + a.GetTimeText() + "  " + client.GetName());
+                Console.WriteLine("Clerk " + a.GetClerk() + "  " + a.GetTimeText() + "  " + client.GetName()
+                    + "  (waiting: " + a.GetWaitingList().GetCount() + ")");
                 any = true;
             }
         }
@@ -96,9 +97,9 @@ public class Program
         {
             return "Booked.";
         }
-        if (result == BookingResult.SlotTaken)
+        if (result == BookingResult.AddedToWaitingList)
         {
-            return "This slot is taken.";
+            return "This slot is taken. You were added to the waiting list.";
         }
         if (result == BookingResult.InvalidSlot)
         {
@@ -107,6 +108,10 @@ public class Program
         if (result == BookingResult.LimitReached)
         {
             return "This client already has the maximum number of future appointments.";
+        }
+        if (result == BookingResult.WaitingListFull)
+        {
+            return "This slot is taken and its waiting list is full.";
         }
         return "Unknown client.";
     }

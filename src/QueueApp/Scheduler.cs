@@ -29,7 +29,12 @@ public class Scheduler
 
         calendar.Add(new Appointment(7, 1, 2, 9 * 60));
 
-        calendar.Add(new Appointment(1, 1, 2, 10 * 60));
+        Appointment busy = new Appointment(1, 1, 2, 10 * 60);
+        for (int id = 2; id <= 6; id++)
+        {
+            busy.GetWaitingList().Add(id);
+        }
+        calendar.Add(busy);
     }
 
     public void SetNow(int day, int minute)
@@ -83,7 +88,11 @@ public class Scheduler
         Appointment existing = calendar.FindAt(clerk, day, minute);
         if (existing != null)
         {
-            return BookingResult.SlotTaken;
+            if (existing.GetWaitingList().Add(clientId))
+            {
+                return BookingResult.AddedToWaitingList;
+            }
+            return BookingResult.WaitingListFull;
         }
 
         calendar.Add(new Appointment(clientId, clerk, day, minute));
@@ -106,7 +115,15 @@ public class Scheduler
             return -1;
         }
 
-        calendar.Remove(appointment);
+        WaitingList waiting = appointment.GetWaitingList();
+        if (waiting.GetCount() > 0)
+        {
+            appointment.SetClientId(waiting.Dequeue());
+        }
+        else
+        {
+            calendar.Remove(appointment);
+        }
         return fee;
     }
 }
