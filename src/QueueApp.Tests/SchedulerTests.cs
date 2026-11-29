@@ -1,0 +1,56 @@
+namespace QueueApp.Tests;
+
+public class SchedulerTests
+{
+    [Fact]
+    public void Book_FreeSlot_IsBooked()
+    {
+        var scheduler = new Scheduler();
+        var result = scheduler.Book(8, 1, 3, 8 * 60);
+        Assert.Equal(BookingResult.Booked, result);
+    }
+
+    [Fact]
+    public void Book_AfterClosing_IsInvalid()
+    {
+        var scheduler = new Scheduler();
+        var result = scheduler.Book(8, 1, 3, 16 * 60);
+        Assert.Equal(BookingResult.InvalidSlot, result);
+    }
+
+    [Fact]
+    public void Book_TakenSlot_JoinsWaitingList()
+    {
+        var scheduler = new Scheduler();
+        var result = scheduler.Book(8, 1, 2, 9 * 60);
+        Assert.Equal(BookingResult.AddedToWaitingList, result);
+    }
+
+    [Fact]
+    public void Book_AppointmentLaterToday_CountsTowardLimit()
+    {
+        var scheduler = new Scheduler();
+        scheduler.Book(8, 1, 1, 14 * 60);
+        scheduler.Book(8, 2, 2, 8 * 60);
+        var result = scheduler.Book(8, 1, 3, 8 * 60);
+        Assert.Equal(BookingResult.LimitReached, result);
+    }
+
+    [Fact]
+    public void Cancel_WithWaitingList_GivesSlotToFirstInLine()
+    {
+        var scheduler = new Scheduler();
+        scheduler.Book(8, 1, 2, 9 * 60);
+        var fee = scheduler.Cancel(1, 2, 9 * 60);
+        Assert.Equal(0, fee);
+        Assert.Equal(8, scheduler.GetCalendar().FindAt(1, 2, 9 * 60).GetClientId());
+    }
+
+    [Fact]
+    public void Cancel_NoAppointment_ReturnsMinusOne()
+    {
+        var scheduler = new Scheduler();
+        var fee = scheduler.Cancel(2, 4, 8 * 60);
+        Assert.Equal(-1, fee);
+    }
+}
